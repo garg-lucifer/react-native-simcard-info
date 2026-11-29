@@ -21,6 +21,11 @@ This library provides an easy-to-integrate solution for managing SIM card inform
 - **Track State Changes**: Effortlessly manage SIM state changes such as SIM removal/insertion using hooks.
 - **Optimized for New React Native Architecture**: Specifically designed to support the latest React Native architecture, ensuring smoother integration and better performance.
 
+## Platform Support
+
+- **Android:** Full support (New React Native Architecture / TurboModules).
+- **iOS:** Compiles and runs safely as a no-op (returns empty/default values such as `[]`, `{}`, `""`, `-1`, `0`, `false`) so cross-platform apps can install this library without breaking iOS builds. Apple deprecated `CTCarrier` in iOS 16 (returning dummy values since iOS 16.4+) and does not expose public SIM card metadata APIs on iOS.
+
 # Installation
 
 ```sh
