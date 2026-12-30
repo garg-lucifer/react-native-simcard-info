@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'chore/**'
+      - 'fix/**'
+      - 'feat/**'
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-typecheck-build:
+    name: Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Install dependencies
+        run: node .yarn/releases/yarn-3.6.1.cjs install --immutable
+
+      - name: Build library & codegen
+        run: node .yarn/releases/yarn-3.6.1.cjs prepare
+
+      - name: Typecheck
+        run: node .yarn/releases/yarn-3.6.1.cjs typecheck
+
+      - name: Lint
+        run: node .yarn/releases/yarn-3.6.1.cjs lint
+
+      - name: Test
+        run: node .yarn/releases/yarn-3.6.1.cjs test --passWithNoTests
+
+  build-ios:
+    name: Build iOS Example (Xcode)
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Setup Ruby & Bundler
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+          working-directory: example
+
+      - name: Install JS dependencies
+        run: node .yarn/releases/yarn-3.6.1.cjs install --immutable
+
+      - name: Build library & codegen
+        run: node .yarn/releases/yarn-3.6.1.cjs prepare
+
+      - name: Install CocoaPods
+        working-directory: example/ios
+        run: bundle exec pod install --repo-update
+
+      - name: Build iOS Simulator app
+        working-directory: example/ios
+        run: |
+          xcodebuild \
+            -workspace SimcardInfoExample.xcworkspace \
+            -scheme SimcardInfoExample \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            ONLY_ACTIVE_ARCH=YES \
+            ARCHS=x86_64 \
+            GCC_OPTIMIZATION_LEVEL=0 \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            DEBUG_INFORMATION_FORMAT=dwarf \
+            CODE_SIGNING_ALLOWED=NO \
+            build
