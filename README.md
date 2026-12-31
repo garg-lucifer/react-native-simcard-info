@@ -32,6 +32,49 @@ This library provides an easy-to-integrate solution for managing SIM card inform
 npm install react-native-simcard-info
 ```
 
+## Expo
+
+This library includes an Expo config plugin to automatically configure Android permissions in `AndroidManifest.xml`.
+
+Add it to the `plugins` array in your `app.json` or `app.config.js`:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      "react-native-simcard-info"
+    ]
+  }
+}
+```
+
+Or customize which permissions are added:
+
+```json
+{
+  "expo": {
+    "plugins": [
+      [
+        "react-native-simcard-info",
+        {
+          "readPhoneNumbers": true,
+          "readBasicPhoneState": true
+        }
+      ]
+    ]
+  }
+}
+```
+
+| Option | Type | Default | Android Permission |
+| :--- | :--- | :--- | :--- |
+| `readPhoneState` | `boolean` | `true` | `android.permission.READ_PHONE_STATE` |
+| `accessNetworkState` | `boolean` | `true` | `android.permission.ACCESS_NETWORK_STATE` |
+| `readPhoneNumbers` | `boolean` | `false` | `android.permission.READ_PHONE_NUMBERS` |
+| `readBasicPhoneState` | `boolean` | `false` | `android.permission.READ_BASIC_PHONE_STATE` |
+
+> **Note:** Because this library uses a native TurboModule, it is not supported in Expo Go. Rebuild your native projects after adding the plugin with `npx expo prebuild` (or use a development build).
+
 ## SIM Card Information
 
 This section provides an example of the output you can expect when retrieving SIM information using the API.

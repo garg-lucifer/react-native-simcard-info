@@ -15,7 +15,9 @@
         "types": "./lib/typescript/commonjs/src/index.d.ts",
         "default": "./lib/commonjs/index.js"
       }
-    }
+    },
+    "./app.plugin.js": "./app.plugin.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "src",
@@ -25,6 +27,7 @@
     "cpp",
     "*.podspec",
     "react-native.config.js",
+    "app.plugin.js",
     "!ios/build",
     "!android/build",
     "!android/gradle",
@@ -52,7 +55,8 @@
     "simcard-info",
     "simcard-info-react-native",
     "react-native-simcard-info",
-    "react-native-simcard-info-android"
+    "react-native-simcard-info-android",
+    "expo"
   ],
   "repository": {
     "type": "git",
@@ -94,8 +98,14 @@
     "undici": "^6.29.1"
   },
   "peerDependencies": {
+    "@expo/config-plugins": "*",
     "react": "*",
     "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "@expo/config-plugins": {
+      "optional": true
+    }
   },
   "workspaces": [
     "example"
